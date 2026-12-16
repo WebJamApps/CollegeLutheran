@@ -1,5 +1,5 @@
 import {
-  describe, it, expect, beforeAll, afterAll,
+  describe, it, expect, beforeAll, afterAll, vi,
 } from 'vitest';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -55,5 +55,76 @@ describe('server.mjs', () => {
     const cacheControl = res.headers.get('cache-control');
     expect(cacheControl).toContain('max-age=31536000');
     expect(cacheControl).toContain('immutable');
+  });
+
+  // The direct requests in "Checking the Offering links", with redirects not followed.
+  describe('printed giving addresses', () => {
+    const redirects = [
+      ...['/giving', '/giving/', '/Giving', '/Giving/', '/onlinegiving', '/onlinegiving/', '/OnlineGiving', '/OnlineGiving/']
+        .map((address) => [address, '/offering']),
+      ['/giving?source=bulletin', '/offering?source=bulletin'],
+      ['/onlinegiving?source=a%20b&source=c', '/offering?source=a%20b&source=c'],
+      // A fragment never reaches the server; the browser carries it across the redirect.
+      ['/giving?source=bulletin#form', '/offering?source=bulletin'],
+    ];
+
+    (['GET', 'HEAD'] as const).forEach((method) => {
+      it.each(redirects)(`${method} %s sends a permanent redirect to %s`, async (address, location) => {
+        const res = await fetch(`${baseUrl}${address}`, { method, redirect: 'manual' });
+        expect(res.status).toBe(301);
+        expect(res.headers.get('location')).toBe(location);
+        // Sent after the response header middleware.
+        expect(res.headers.get('cross-origin-opener-policy')).toBe('same-origin-allow-popups');
+      });
+    });
+
+    it('serves /offering without a redirect', async () => {
+      const res = await fetch(`${baseUrl}/offering`, { redirect: 'manual' });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+    });
+
+    it.each(['/giving-extra', '/giving/extra', '/planned-giving'])('does not redirect %s', async (address) => {
+      const res = await fetch(`${baseUrl}${address}`, { redirect: 'manual' });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+    });
+  });
+});
+
+describe('server.mjs in production', () => {
+  let server: Server;
+  let port: number;
+
+  beforeAll(async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.resetModules();
+    const { default: productionApp } = await import('../server.mjs');
+    await new Promise<void>((resolve) => {
+      server = productionApp.listen(0, () => resolve());
+    });
+    ({ port } = server.address() as AddressInfo);
+  });
+
+  afterAll(async () => {
+    vi.unstubAllEnvs();
+    await new Promise<void>((resolve, reject) => {
+      server.close((err) => (err ? reject(err) : resolve()));
+    });
+  });
+
+  it('upgrades a plain HTTP visit to a printed address to HTTPS first', async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/giving?source=bulletin`, { redirect: 'manual' });
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe(`https://127.0.0.1:${port}/giving?source=bulletin`);
+  });
+
+  it('then sends the HTTPS visit to /offering', async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/giving?source=bulletin`, {
+      redirect: 'manual',
+      headers: { 'x-forwarded-proto': 'https' },
+    });
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('/offering?source=bulletin');
   });
 });

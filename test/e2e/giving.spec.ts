@@ -153,4 +153,23 @@ test.describe('printed giving addresses', () => {
     expect(box, 'giving iframe has no layout box').not.toBeNull();
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width + 2);
   });
+
+  // The Express server answers the printed addresses itself, before the app loads.
+  ['/giving', '/onlinegiving'].forEach((address) => {
+    (['GET', 'HEAD'] as const).forEach((method) => {
+      test(`${method} ${address} answers with a permanent redirect to /offering`, async ({ request }) => {
+        const response = await request.fetch(`${address}?source=bulletin`, { method, maxRedirects: 0 });
+        expect(response.status()).toBe(301);
+        expect(response.headers().location).toBe('/offering?source=bulletin');
+      });
+    });
+
+    test(`the browser follows the server redirect from ${address}`, async ({ page }) => {
+      const response = await page.goto(address, { waitUntil: 'domcontentloaded' });
+      const first = response?.request().redirectedFrom();
+      expect(first && new URL(first.url()).pathname).toBe(address);
+      expect((await first?.response())?.status()).toBe(301);
+      await expect(page.getByRole('heading', { name: 'Offering' })).toBeVisible();
+    });
+  });
 });
