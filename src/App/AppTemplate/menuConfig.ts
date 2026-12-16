@@ -131,6 +131,13 @@ export const menuItems: ImenuItem[] = [
         link: '/stewardship',
         name: 'Stewardship',
       },
+      {
+        classname: '',
+        type: 'link',
+        iconClass: 'fas fa-hands-helping',
+        link: '/volunteering',
+        name: 'Volunteering',
+      },
     ],
   },
   {
