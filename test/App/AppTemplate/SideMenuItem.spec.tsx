@@ -402,12 +402,13 @@ describe('SideMenuItem', () => {
       expect(names.indexOf('Home')).toBe(names.indexOf('News & Events') + 1);
     });
 
-    it('lists Offering, Planned Giving, then Stewardship under Giving with their icons', () => {
+    it('lists Offering, Planned Giving, Stewardship, then Volunteering under Giving with their icons', () => {
       expect(givingGroup.iconClass).toBe('fas fa-hand-holding-heart');
       expect(givingGroup.children?.map((c) => [c.name, c.link, c.iconClass])).toEqual([
         ['Offering', '/offering', 'fas fa-handshake'],
         ['Planned Giving', '/planned-giving', 'fas fa-seedling'],
         ['Stewardship', '/stewardship', 'fas fa-step-forward'],
+        ['Volunteering', '/volunteering', 'fas fa-hands-helping'],
       ]);
     });
 
@@ -419,19 +420,22 @@ describe('SideMenuItem', () => {
       expect(links).not.toContain('/onlinegiving');
     });
 
-    it('shows Offering and Planned Giving, without Stewardship, when Stewardship is off', () => {
+    it('shows Offering, Planned Giving and Volunteering, without Stewardship, when Stewardship is off', () => {
       mockLocation.pathname = '/offering';
       renderGiving(withStewardship(false));
       expect(screen.getByRole('button', { name: 'Giving' })).toHaveAttribute('aria-expanded', 'true');
-      expect(givingLinks()).toEqual([['Offering', '/offering'], ['Planned Giving', '/planned-giving']]);
+      expect(givingLinks()).toEqual([
+        ['Offering', '/offering'], ['Planned Giving', '/planned-giving'], ['Volunteering', '/volunteering'],
+      ]);
     });
 
-    it('shows Offering, Planned Giving, then Stewardship when Stewardship is on', () => {
+    it('shows Offering, Planned Giving, Stewardship, then Volunteering last when Stewardship is on', () => {
       mockLocation.pathname = '/stewardship';
       renderGiving(withStewardship(true));
       expect(screen.getByRole('button', { name: 'Giving' })).toHaveAttribute('aria-expanded', 'true');
       expect(givingLinks()).toEqual([
-        ['Offering', '/offering'], ['Planned Giving', '/planned-giving'], ['Stewardship', '/stewardship'],
+        ['Offering', '/offering'], ['Planned Giving', '/planned-giving'],
+        ['Stewardship', '/stewardship'], ['Volunteering', '/volunteering'],
       ]);
     });
 
@@ -442,13 +446,22 @@ describe('SideMenuItem', () => {
       expect(screen.getByRole('link', { name: 'Planned Giving' })).toHaveAttribute('href', '/planned-giving');
     });
 
-    it('keeps the Giving group, Offering and Planned Giving available while page content loads', () => {
+    it('opens the Giving group on the Volunteering page', () => {
+      mockLocation.pathname = '/volunteering';
+      renderGiving(withStewardship(false));
+      expect(screen.getByRole('button', { name: 'Giving' })).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('link', { name: 'Volunteering' })).toHaveAttribute('href', '/volunteering');
+    });
+
+    it('keeps the Giving group, Offering, Planned Giving and Volunteering available while page content loads', () => {
       mockLocation.pathname = '/';
       renderGiving({ ...mockContentContext, content: {} } as React.ContextType<typeof ContentContext>);
       const button = screen.getByRole('button', { name: 'Giving' });
       expect(button).toHaveAttribute('aria-expanded', 'false');
       fireEvent.click(button);
-      expect(givingLinks()).toEqual([['Offering', '/offering'], ['Planned Giving', '/planned-giving']]);
+      expect(givingLinks()).toEqual([
+        ['Offering', '/offering'], ['Planned Giving', '/planned-giving'], ['Volunteering', '/volunteering'],
+      ]);
     });
   });
 });

@@ -32,6 +32,7 @@ const mainRoutes = [
   '/news',
   '/calendar',
   '/livestream',
+  '/volunteering',
 ];
 
 function installMatchMedia() {
