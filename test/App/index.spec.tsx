@@ -1,8 +1,8 @@
 import type { ContextType } from 'react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { showAdminDashboard, checkIsAdmin, App } from 'src/App';
 import store from 'src/redux/store';
@@ -43,15 +43,26 @@ const makeMockContentContext = (overrides?: Partial<ContentContextType>): Conten
 });
 
 function LocationProbe() {
-  return <div data-testid="location">{useLocation().pathname}</div>;
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  return (
+    <>
+      <div data-testid="location">{pathname}</div>
+      <div data-testid="full-location">{`${pathname}${search}${hash}`}</div>
+      <button type="button" onClick={() => navigate(-1)}>Back</button>
+    </>
+  );
 }
 
-const renderAppOnRoute = (contextValue: ContentContextType, route = '/event') => render(
+const renderAppOnRoute = (contextValue: ContentContextType, route: string | string[] = '/event') => render(
   <GoogleOAuthProvider clientId="test-client-id">
     <Provider store={store.store}>
       <CollegeLutheranThemeProvider>
         <ContentContext.Provider value={contextValue}>
-          <MemoryRouter initialEntries={[route]}>
+          <MemoryRouter
+            initialEntries={Array.isArray(route) ? route : [route]}
+            initialIndex={Array.isArray(route) ? route.length - 1 : 0}
+          >
             <App />
             <LocationProbe />
           </MemoryRouter>
@@ -175,5 +186,44 @@ describe('App component', () => {
     renderAppOnRoute(makeMockContentContext(), '/stewardship');
     expect(screen.getByTestId('location').textContent).toBe('/');
     expect(screen.queryByRole('heading', { name: 'Stewardship' })).not.toBeInTheDocument();
+  });
+  describe('Offering addresses (CollegeLutheran#871)', () => {
+    const oldSpellings = [
+      '/giving', '/giving/', '/Giving', '/Giving/',
+      '/onlinegiving', '/onlinegiving/', '/OnlineGiving', '/OnlineGiving/',
+    ];
+    it.each(oldSpellings)('sends %s directly to /offering', (route) => {
+      renderAppOnRoute(makeMockContentContext(), route);
+      expect(screen.getByTestId('full-location').textContent).toBe('/offering');
+      expect(screen.getByRole('heading', { name: 'Offering' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['/giving?source=bulletin', '/offering?source=bulletin'],
+      ['/onlinegiving?source=a%20b&source=c', '/offering?source=a%20b&source=c'],
+      ['/giving?source=bulletin#form', '/offering?source=bulletin#form'],
+    ])('carries the query and fragment from %s to %s', (route, expected) => {
+      renderAppOnRoute(makeMockContentContext(), route);
+      expect(screen.getByTestId('full-location').textContent).toBe(expected);
+    });
+
+    it('renders the form at /offering without a redirect', () => {
+      renderAppOnRoute(makeMockContentContext(), '/offering');
+      expect(screen.getByTestId('full-location').textContent).toBe('/offering');
+      expect(screen.getByTitle('Online offering')).toBeInTheDocument();
+    });
+
+    it.each(['/giving-extra', '/giving/extra', '/planned-giving'])('does not treat %s as an old address', (route) => {
+      renderAppOnRoute(makeMockContentContext(), route);
+      expect(screen.getByTestId('location').textContent).not.toBe('/offering');
+      expect(screen.queryByRole('heading', { name: 'Offering' })).not.toBeInTheDocument();
+    });
+
+    it('Back returns to the previous page without passing through the redirect again', () => {
+      renderAppOnRoute(makeMockContentContext(), ['/history', '/giving']);
+      expect(screen.getByTestId('location').textContent).toBe('/offering');
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(screen.getByTestId('location').textContent).toBe('/history');
+    });
   });
 });

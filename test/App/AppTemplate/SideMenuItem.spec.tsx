@@ -1,10 +1,13 @@
 import {
   ContinueMenuItem, MakeLink, checkIsAllowed, setBulletin, sortBulletins, SideMenuItem,
 } from 'src/App/AppTemplate/SideMenuItem';
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  fireEvent, render, screen, within,
+} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { ContentContext } from 'src/providers/Content.provider';
+import { menuItems } from 'src/App/AppTemplate/menuConfig';
 
 const mockLocation = { pathname: '/staff' };
 
@@ -369,6 +372,74 @@ describe('SideMenuItem', () => {
       </GoogleOAuthProvider>,
     );
     expect(container).toBeEmptyDOMElement();
+  });
+  describe('Giving group (CollegeLutheran#871)', () => {
+    const givingGroup = menuItems.find((m) => m.name === 'Giving')!;
+    const withStewardship = (enabled: boolean) => ({
+      ...mockContentContext,
+      content: {
+        ...mockContentContext.content!,
+        stewardshipPage: {
+          title: '', _id: 's1', type: 'stewardshipPageContent', enabled,
+        },
+      },
+    }) as React.ContextType<typeof ContentContext>;
+    const renderGiving = (context: React.ContextType<typeof ContentContext>) => render(
+      <GoogleOAuthProvider clientId="">
+        <ContentContext.Provider value={context}>
+          <SideMenuItem menu={givingGroup} index={3} handleClose={vi.fn()} />
+        </ContentContext.Provider>
+      </GoogleOAuthProvider>,
+    );
+    const givingLinks = () => within(document.getElementById('menu-group-giving')!)
+      .getAllByRole('link')
+      .map((link) => [link.textContent?.trim(), link.getAttribute('href')]);
+
+    it('puts the five groups in order, followed by Home', () => {
+      const names = menuItems.map((m) => m.name);
+      expect(menuItems.filter((m) => m.type === 'group').map((m) => m.name))
+        .toEqual(['About Us', 'Worship', 'People & Ministries', 'Giving', 'News & Events']);
+      expect(names.indexOf('Home')).toBe(names.indexOf('News & Events') + 1);
+    });
+
+    it('lists Offering then Stewardship under Giving with their icons', () => {
+      expect(givingGroup.iconClass).toBe('fas fa-hand-holding-heart');
+      expect(givingGroup.children?.map((c) => [c.name, c.link, c.iconClass])).toEqual([
+        ['Offering', '/offering', 'fas fa-handshake'],
+        ['Stewardship', '/stewardship', 'fas fa-step-forward'],
+      ]);
+    });
+
+    it('lists each page once and no longer links the old giving addresses', () => {
+      const links = menuItems.flatMap((m) => [m, ...(m.children ?? [])])
+        .map((m) => m.link).filter(Boolean);
+      expect(new Set(links).size).toBe(links.length);
+      expect(links).not.toContain('/giving');
+      expect(links).not.toContain('/onlinegiving');
+    });
+
+    it('shows only Offering when Stewardship is off', () => {
+      mockLocation.pathname = '/offering';
+      renderGiving(withStewardship(false));
+      expect(screen.getByRole('button', { name: 'Giving' })).toHaveAttribute('aria-expanded', 'true');
+      expect(givingLinks()).toEqual([['Offering', '/offering']]);
+    });
+
+    it('shows Offering then Stewardship when Stewardship is on', () => {
+      mockLocation.pathname = '/stewardship';
+      renderGiving(withStewardship(true));
+      expect(screen.getByRole('button', { name: 'Giving' })).toHaveAttribute('aria-expanded', 'true');
+      expect(givingLinks()).toEqual([['Offering', '/offering'], ['Stewardship', '/stewardship']]);
+    });
+
+    it('keeps the Giving group and Offering available while page content loads', () => {
+      mockLocation.pathname = '/';
+      renderGiving({ ...mockContentContext, content: {} } as React.ContextType<typeof ContentContext>);
+      const button = screen.getByRole('button', { name: 'Giving' });
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.click(button);
+      expect(givingLinks()).toEqual([['Offering', '/offering']]);
+    });
   });
 });
 

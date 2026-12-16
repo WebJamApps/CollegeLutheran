@@ -13,7 +13,7 @@ exports[`Giving > Renders the Giving component 1`] = `
         style="text-align: left; margin: auto 20px;"
       >
         <h3>
-          Giving
+          Offering
         </h3>
         <p>
           Thank you for supporting the ministries of College Lutheran Church through your online giving. We now use
@@ -43,7 +43,7 @@ exports[`Giving > Renders the Giving component 1`] = `
         height="100%"
         src="https://collegelutheranchurch.breezechms.com/give/online"
         style="overflow-x: scroll;"
-        title="Just Giving"
+        title="Online offering"
         width="100%"
       >
         <p>
