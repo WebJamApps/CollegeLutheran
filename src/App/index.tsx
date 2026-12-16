@@ -21,6 +21,7 @@ import { Stewardship } from '../containers/Stewardship';
 import { History } from '../containers/History';
 import { PlannedGiving } from '../containers/PlannedGiving';
 import { Event } from '../containers/Event';
+import { Volunteering } from '../containers/Volunteering';
 import offeringRoutes from './offeringRoutes.json';
 // import HabitatProject from '../containers/HabitatProject';
 
@@ -104,6 +105,7 @@ export function App() {
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/livestream" element={<DefaultLiveStream />} />
           <Route path="/stewardship" element={stewardshipElement} />
+          <Route path="/volunteering" element={<Volunteering />} />
           <Route path="/event" element={eventElement} />
           {/* <Route path="/habitatproject" element={<HabitatProject />} /> */}
           <Route path="*" element={<Navigate to="/" replace />} />

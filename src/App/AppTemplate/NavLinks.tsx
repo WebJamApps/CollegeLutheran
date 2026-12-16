@@ -1,4 +1,5 @@
 import { useTheme } from '@mui/material/styles';
+import { officeContact, officeMailto } from 'src/lib/officeContact';
 import { menuItems } from './menuConfig';
 import { SideMenuItem } from './SideMenuItem';
 import { ThemeToggle } from './ThemeToggle';
@@ -49,19 +50,19 @@ export function NavLinks(props: InavLinksProps) {
           Salem, VA 24153
           <br />
           <a
-            href="tel:5403894963"
+            href={officeContact.phoneHref}
             className="menu-hover contact-link"
             style={contactLinkStyle}
           >
-            <span>(540) 389-4963</span>
+            <span>{officeContact.phone}</span>
           </a>
           <br />
           <a
             style={{ ...contactLinkStyle, whiteSpace: 'nowrap' }}
-            href="mailto:office1@collegelutheran.org"
+            href={officeMailto()}
             className="menu-hover contact-link"
           >
-            <span>office1@collegelutheran.org</span>
+            <span>{officeContact.email}</span>
           </a>
         </p>
       </div>
