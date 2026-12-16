@@ -1,3 +1,5 @@
+import offeringRoutes from '../offeringRoutes.json';
+
 export interface ImenuItem {
   classname: string,
   type: string,
@@ -62,13 +64,6 @@ export const menuItems: ImenuItem[] = [
         link: '/livestream',
         name: 'Livestream',
       },
-      {
-        classname: '',
-        type: 'link',
-        iconClass: 'fas fa-handshake',
-        link: '/giving',
-        name: 'Giving',
-      },
     ],
   },
   {
@@ -109,12 +104,19 @@ export const menuItems: ImenuItem[] = [
     ],
   },
   {
-    classname: 'news-events',
+    classname: 'giving',
     type: 'group',
-    iconClass: 'far fa-calendar-alt',
+    iconClass: 'fas fa-hand-holding-heart',
     link: '',
-    name: 'News & Events',
+    name: 'Giving',
     children: [
+      {
+        classname: '',
+        type: 'link',
+        iconClass: 'fas fa-handshake',
+        link: offeringRoutes.destination,
+        name: 'Offering',
+      },
       {
         classname: '',
         type: 'link',
@@ -122,6 +124,15 @@ export const menuItems: ImenuItem[] = [
         link: '/stewardship',
         name: 'Stewardship',
       },
+    ],
+  },
+  {
+    classname: 'news-events',
+    type: 'group',
+    iconClass: 'far fa-calendar-alt',
+    link: '',
+    name: 'News & Events',
+    children: [
       {
         classname: '',
         type: 'link',

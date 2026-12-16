@@ -10,7 +10,7 @@ function GivingInfo() {
       }}
     >
       <h3>
-        Giving
+        Offering
       </h3>
       <p>
         Thank you for supporting the ministries of College Lutheran Church through your online giving.
@@ -38,7 +38,7 @@ function GivingDonation() {
       style={{ overflowX: 'scroll' }}
       className="giving-iframe"
       src="https://collegelutheranchurch.breezechms.com/give/online"
-      title="Just Giving"
+      title="Online offering"
     >
       <p>Your browser does not support iframe.</p>
     </iframe>

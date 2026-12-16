@@ -1,5 +1,5 @@
 import {
-  Routes, Route, Navigate,
+  Routes, Route, Navigate, useLocation,
 } from 'react-router-dom';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext, Iauth } from 'src/providers/Auth.provider';
@@ -20,6 +20,7 @@ import DefaultLiveStream from '../containers/LiveStream';
 import { Stewardship } from '../containers/Stewardship';
 import { History } from '../containers/History';
 import { Event } from '../containers/Event';
+import offeringRoutes from './offeringRoutes.json';
 // import HabitatProject from '../containers/HabitatProject';
 
 export function checkIsAdmin(auth: Iauth, setIsAdmin: (arg0: boolean) => void) {
@@ -32,6 +33,14 @@ export function checkIsAdmin(auth: Iauth, setIsAdmin: (arg0: boolean) => void) {
   }
   setIsAdmin(isAdmin);
   return isAdmin;
+}
+
+// Printed church materials still carry the old giving addresses. Send them to
+// the Offering page, keeping the query and fragment, and replace the history
+// entry so Back skips the old address. (CollegeLutheran#871)
+export function OfferingRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: offeringRoutes.destination, search, hash }} replace />;
 }
 
 export function showAdminDashboard(isAdmin: boolean) {
@@ -82,8 +91,10 @@ export function App() {
           <Route path="/belief" element={<Beliefs />} />
           <Route path="/history" element={<History />} />
           <Route path="/family" element={<Family />} />
-          <Route path="/giving" element={<Giving />} />
-          <Route path="/onlinegiving" element={<Navigate to="/giving" replace />} />
+          <Route path={offeringRoutes.destination} element={<Giving />} />
+          {offeringRoutes.oldAddresses.map((oldAddress) => (
+            <Route key={oldAddress} path={oldAddress} element={<OfferingRedirect />} />
+          ))}
           <Route path="/staff" element={<Staff />} />
           {showAdminDashboard(isAdmin)}
           <Route path="/youth" element={<DefaultYouth />} />
