@@ -120,6 +120,13 @@ export const menuItems: ImenuItem[] = [
       {
         classname: '',
         type: 'link',
+        iconClass: 'fas fa-seedling',
+        link: '/planned-giving',
+        name: 'Planned Giving',
+      },
+      {
+        classname: '',
+        type: 'link',
         iconClass: 'fas fa-step-forward',
         link: '/stewardship',
         name: 'Stewardship',

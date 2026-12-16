@@ -26,6 +26,7 @@ const mainRoutes = [
   '/history',
   '/family',
   '/offering',
+  '/planned-giving',
   '/staff',
   '/youth',
   '/news',

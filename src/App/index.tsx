@@ -19,6 +19,7 @@ import DefaultHome from '../containers/Homepage';
 import DefaultLiveStream from '../containers/LiveStream';
 import { Stewardship } from '../containers/Stewardship';
 import { History } from '../containers/History';
+import { PlannedGiving } from '../containers/PlannedGiving';
 import { Event } from '../containers/Event';
 import offeringRoutes from './offeringRoutes.json';
 // import HabitatProject from '../containers/HabitatProject';
@@ -95,6 +96,7 @@ export function App() {
           {offeringRoutes.oldAddresses.map((oldAddress) => (
             <Route key={oldAddress} path={oldAddress} element={<OfferingRedirect />} />
           ))}
+          <Route path="/planned-giving" element={<PlannedGiving />} />
           <Route path="/staff" element={<Staff />} />
           {showAdminDashboard(isAdmin)}
           <Route path="/youth" element={<DefaultYouth />} />
