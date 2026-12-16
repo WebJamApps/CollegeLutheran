@@ -58,6 +58,7 @@ export function HeaderSection() {
   return (
     <div
       id="header"
+      role="banner"
       ref={headerRef}
       className={`material-header home-header${headerLine && !lineFits ? ' has-under-line' : ''}`}
       style={{ backgroundColor: theme.palette.primary.main }}

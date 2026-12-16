@@ -23,7 +23,7 @@ export function DrawerContainer(props:IdrawerContainerProps) {
       onKeyPress={handleKeyPress}
       className={className}
     >
-      <div className="drawer">
+      <div className="drawer" role="navigation">
         <div className="navImage">
           <img
             alt="Luther Rose"

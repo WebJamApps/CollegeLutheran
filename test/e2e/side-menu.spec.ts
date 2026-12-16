@@ -46,6 +46,42 @@ test.describe('side menu groups and interactions', () => {
     await expect(calendarLink).toHaveAttribute('href', '/calendar');
   });
 
+  test('lists the five groups in order with Offering under Giving only (CollegeLutheran#871)', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.menu-group-button .group-name')).toHaveText([
+      'About Us', 'Worship', 'People & Ministries', 'Giving', 'News & Events',
+    ]);
+    if (test.info().project.name === 'mobile') await page.locator('#mobilemenutoggle').click();
+
+    const giving = page.getByRole('button', { name: 'Giving' });
+    await expect(giving).toBeVisible();
+    await expect(giving).toHaveAttribute('aria-expanded', 'false');
+    await giving.click();
+    await expect(giving).toHaveAttribute('aria-expanded', 'true');
+    const givingLinks = page.locator('#menu-group-giving').getByRole('link');
+    await expect(givingLinks.first()).toHaveText('Offering');
+    await expect(givingLinks.first()).toHaveAttribute('href', '/offering');
+    // Stewardship follows Offering only while the office switch is on.
+    const givingNames = (await givingLinks.allTextContents()).map((name) => name.trim()).join(', ');
+    expect(['Offering', 'Offering, Stewardship']).toContain(givingNames);
+
+    // Opening Worship and News & Events never shows a duplicate Giving link.
+    await page.getByRole('button', { name: 'Worship' }).click();
+    await page.getByRole('button', { name: 'News & Events' }).click();
+    await expect(page.locator('#sidebar a[href="/offering"]')).toHaveCount(1);
+    await expect(page.locator('#sidebar a[href="/giving"], #sidebar a[href="/onlinegiving"]')).toHaveCount(0);
+    await expect(page.locator('#menu-group-news-events a[href="/stewardship"]')).toHaveCount(0);
+    expect(await page.locator('#sidebar a[href="/stewardship"]').count()).toBeLessThanOrEqual(1);
+  });
+
+  test('opens the Giving group when visiting the Offering page', async ({ page }) => {
+    await page.goto('/offering', { waitUntil: 'domcontentloaded' });
+    if (test.info().project.name === 'mobile') await page.locator('#mobilemenutoggle').click();
+    const giving = page.getByRole('button', { name: 'Giving' });
+    await expect(giving).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#menu-group-giving').getByRole('link', { name: 'Offering' })).toBeVisible();
+  });
+
   test('mobile: opens drawer, group tap leaves drawer open, and page link tap closes drawer', async ({ page }) => {
     test.skip(test.info().project.name !== 'mobile', 'mobile project only');
     await page.goto('/', { waitUntil: 'domcontentloaded' });

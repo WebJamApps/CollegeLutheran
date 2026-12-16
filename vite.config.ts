@@ -71,6 +71,10 @@ export default defineConfig(async ({ mode }) => {
       css: false,
       mockReset: true,
       testTimeout: 40000,
+      // Node 25+ turns on its own global localStorage, which hides jsdom's and
+      // is undefined without a storage file. Turn it off so the tests use
+      // jsdom's, as they do on Node 24.
+      execArgv: ['--no-experimental-webstorage'],
       include: ['test/**/*.{test,spec}.{ts,tsx}'],
       exclude: testExclude,
       coverage: {
