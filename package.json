@@ -9,7 +9,7 @@
   },
   "author": "https://github.com/orgs/WebJamApps/teams/the-95-theses",
   "engines": {
-    "node": "24.19.0"
+    "node": "26.15.0"
   },
   "files": [
     "vite.config.ts",
