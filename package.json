@@ -1,6 +1,6 @@
 {
   "name": "collegelutheran",
-  "version": "2.6.5",
+  "version": "2.9.0",
   "description": "collegelutheran.org",
   "main": "dist/index.html",
   "repository": {
@@ -9,7 +9,7 @@
   },
   "author": "https://github.com/orgs/WebJamApps/teams/the-95-theses",
   "engines": {
-    "node": "24.19.0"
+    "node": "26.15.0"
   },
   "files": [
     "vite.config.ts",
@@ -44,7 +44,7 @@
     "test:e2e:install": "playwright install chromium",
     "cleanup": "rm -rf yarn.lock && rm -rf package-lock.json && rm -rf node_modules",
     "cleaninstall": "npm install -g npm@latest && npm run cleanup && npm install",
-    "smoketest": "npm run cleanup && npm install --omit=dev && npm run build",
+    "smoketest": "npm ci --omit=dev",
     "postinstall": "npm run build"
   },
   "dependencies": {
@@ -69,8 +69,8 @@
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-redux": "^9.3.0",
-    "react-router": "^8.3.0",
-    "react-router-dom": "^7.15.1",
+    "react-router": "^8.5.3",
+    "react-router-dom": "^7.18.7",
     "react-router-hash-link": "^2.4.3",
     "react-slick": "^0.31.0",
     "react-toastify": "^11.1.0",
@@ -104,7 +104,7 @@
     "globals": "^15.14.0",
     "jscpd": "^5.0.11",
     "jsdom": "^29.1.1",
-    "mongodb": "^7.2.0",
+    "mongodb": "^7.9.0",
     "stylelint": "^17.0.0",
     "stylelint-config-recommended-scss": "^17.0.1",
     "stylelint-config-standard": "^40.0.0",

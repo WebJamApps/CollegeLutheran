@@ -46,6 +46,81 @@ test.describe('side menu groups and interactions', () => {
     await expect(calendarLink).toHaveAttribute('href', '/calendar');
   });
 
+  test('lists the five groups in order with Offering, Planned Giving and Volunteering under Giving only (CollegeLutheran#871)', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.menu-group-button .group-name')).toHaveText([
+      'About Us', 'Worship', 'People & Ministries', 'Giving', 'News & Events',
+    ]);
+    if (test.info().project.name === 'mobile') await page.locator('#mobilemenutoggle').click();
+
+    const giving = page.getByRole('button', { name: 'Giving' });
+    await expect(giving).toBeVisible();
+    await expect(giving).toHaveAttribute('aria-expanded', 'false');
+    await giving.click();
+    await expect(giving).toHaveAttribute('aria-expanded', 'true');
+    const givingLinks = page.locator('#menu-group-giving').getByRole('link');
+    await expect(givingLinks.first()).toHaveText('Offering');
+    await expect(givingLinks.first()).toHaveAttribute('href', '/offering');
+    await expect(givingLinks.nth(1)).toHaveText('Planned Giving');
+    await expect(givingLinks.nth(1)).toHaveAttribute('href', '/planned-giving');
+    // Stewardship follows Planned Giving only while the office switch is on. Volunteering is always last.
+    await expect(givingLinks.last()).toHaveText('Volunteering');
+    await expect(givingLinks.last()).toHaveAttribute('href', '/volunteering');
+    const givingNames = (await givingLinks.allTextContents()).map((name) => name.trim()).join(', ');
+    expect(['Offering, Planned Giving, Volunteering', 'Offering, Planned Giving, Stewardship, Volunteering'])
+      .toContain(givingNames);
+
+    // Opening Worship and News & Events never shows a duplicate Giving link.
+    await page.getByRole('button', { name: 'Worship' }).click();
+    await page.getByRole('button', { name: 'News & Events' }).click();
+    await expect(page.locator('#sidebar a[href="/offering"]')).toHaveCount(1);
+    await expect(page.locator('#sidebar a[href="/planned-giving"]')).toHaveCount(1);
+    await expect(page.locator('#sidebar a[href="/volunteering"]')).toHaveCount(1);
+    await expect(page.locator('#sidebar a[href="/giving"], #sidebar a[href="/onlinegiving"]')).toHaveCount(0);
+    await expect(page.locator('#menu-group-news-events a[href="/stewardship"]')).toHaveCount(0);
+    expect(await page.locator('#sidebar a[href="/stewardship"]').count()).toBeLessThanOrEqual(1);
+  });
+
+  test('opens the Giving group when visiting the Offering page', async ({ page }) => {
+    await page.goto('/offering', { waitUntil: 'domcontentloaded' });
+    if (test.info().project.name === 'mobile') await page.locator('#mobilemenutoggle').click();
+    const giving = page.getByRole('button', { name: 'Giving' });
+    await expect(giving).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#menu-group-giving').getByRole('link', { name: 'Offering' })).toBeVisible();
+  });
+
+  test('opens the Giving group when visiting the Planned Giving page', async ({ page }) => {
+    await page.goto('/planned-giving', { waitUntil: 'domcontentloaded' });
+    if (test.info().project.name === 'mobile') await page.locator('#mobilemenutoggle').click();
+    const giving = page.getByRole('button', { name: 'Giving' });
+    await expect(giving).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#menu-group-giving').getByRole('link', { name: 'Planned Giving' })).toBeVisible();
+  });
+
+  [false, true].forEach((stewardshipOn) => {
+    test(`keeps Volunteering last under Giving with Stewardship ${stewardshipOn ? 'on' : 'off'}`, async ({ page }) => {
+      // Pin the office's Stewardship switch (the backend is not running in these tests).
+      await page.route(/\/book\/one\?type=(home|youth|habitat|stewardship)PageContent(?:&|$)/, (route) => {
+        const type = `${new URL(route.request().url()).searchParams.get('type')}`;
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            title: '', _id: type, type, enabled: type === 'stewardshipPageContent' ? stewardshipOn : false,
+          }),
+        });
+      });
+      await page.goto('/volunteering', { waitUntil: 'domcontentloaded' });
+      if (test.info().project.name === 'mobile') await page.locator('#mobilemenutoggle').click();
+      await expect(page.getByRole('button', { name: 'Giving' })).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('#menu-group-giving').getByRole('link')).toHaveText(
+        stewardshipOn
+          ? ['Offering', 'Planned Giving', 'Stewardship', 'Volunteering']
+          : ['Offering', 'Planned Giving', 'Volunteering'],
+      );
+    });
+  });
+
   test('mobile: opens drawer, group tap leaves drawer open, and page link tap closes drawer', async ({ page }) => {
     test.skip(test.info().project.name !== 'mobile', 'mobile project only');
     await page.goto('/', { waitUntil: 'domcontentloaded' });

@@ -17,7 +17,10 @@ export function MainPanel({ children, onClick, onKeyPress }:any) {
       <div className="mainPanel">
         <div className="swipe-area" />
         <HeaderSection />
-        <div style={{ width: 'auto' }} id="contentBlock" className="content-block">
+        {/* One main landmark for the page and its footer: #contentBlock is the
+            phone scroll container, so the footer cannot leave it to carry its
+            own contentinfo label (CollegeLutheran#871). */}
+        <div style={{ width: 'auto' }} id="contentBlock" className="content-block" role="main">
           {children}
           <Footer />
         </div>

@@ -25,12 +25,14 @@ const mainRoutes = [
   '/belief',
   '/history',
   '/family',
-  '/giving',
+  '/offering',
+  '/planned-giving',
   '/staff',
   '/youth',
   '/news',
   '/calendar',
   '/livestream',
+  '/volunteering',
 ];
 
 function installMatchMedia() {

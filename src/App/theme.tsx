@@ -101,7 +101,7 @@ export function makeCollegeLutheranTheme(mode: ResolvedThemeMode) {
             color: darkMode ? '#eef4ff' : '#212529',
           },
           'a, a:not([href]):not([tabindex])': {
-            color: darkMode ? brand.linkBlue : '#23527c',
+            color: darkMode ? brand.linkBlue : '#22507a',
           },
           'a:hover, a:not([href]):not([tabindex]):hover': {
             color: darkMode ? '#cce0ff' : '#0056b3',
@@ -141,7 +141,7 @@ function themeVariables(mode: ResolvedThemeMode) {
       '--clc-drawer-hover': darkMode ? 'rgba(244, 192, 14, 0.12)' : '#ffffff',
       '--clc-text-primary': darkMode ? '#eef4ff' : '#212529',
       '--clc-text-secondary': darkMode ? '#c9d6eb' : '#4c5664',
-      '--clc-link': darkMode ? brand.linkBlue : '#23527c',
+      '--clc-link': darkMode ? brand.linkBlue : '#22507a',
       '--clc-link-hover': darkMode ? '#cce0ff' : '#0056b3',
       '--clc-border': darkMode ? 'rgba(244, 192, 14, 0.26)' : 'rgba(36, 74, 139, 0.18)',
       '--clc-caption-bg': darkMode ? '#22345d' : '#c0c0c0',

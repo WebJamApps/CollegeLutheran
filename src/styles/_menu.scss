@@ -1,7 +1,7 @@
 .nav-link {
   padding-left: 0;
   display     : block !important;
-  color       : var(--clc-link, #23527c);
+  color       : var(--clc-link, #22507a);
   outline     : none !important;
 }
 
@@ -17,7 +17,7 @@ button.nav-link:hover {
 }
 
 .nav-item {
-  color          : var(--clc-link, #23527c);
+  color          : var(--clc-link, #22507a);
   text-decoration: underline;
   padding-right  : 0;
   margin-right   : 0;
@@ -63,7 +63,7 @@ button.menu-group-button {
   align-items    : center;
   justify-content: space-between;
   padding        : 10px 0 !important;
-  color          : var(--clc-link, #23527c);
+  color          : var(--clc-link, #22507a);
   font-family    : 'Trebuchet MS', 'ChivoBlack', Arial, Helvetica, sans-serif;
   font-size      : 16px;
   line-height    : 24px;
@@ -81,7 +81,7 @@ button.menu-group-button:hover {
 }
 
 .menu-group-title .group-name {
-  color          : var(--clc-link, #23527c);
+  color          : var(--clc-link, #22507a);
   font-weight    : bold;
   text-decoration: none;
 }
@@ -89,7 +89,7 @@ button.menu-group-button:hover {
 .menu-group-button .group-arrow {
   margin-left: auto;
   font-size  : 14px;
-  color      : var(--clc-link, #23527c);
+  color      : var(--clc-link, #22507a);
 }
 
 .group-items {
