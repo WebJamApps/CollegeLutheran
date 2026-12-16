@@ -12,6 +12,10 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  // CircleCI's medium machine has 2 CPUs and 4 GB, but Node reports the host's
+  // CPUs, so Playwright started 18 browsers there. They ran out of memory: tabs
+  // crashed and pages took over 15s to render. One worker per CPU.
+  workers: process.env.CI ? 2 : undefined,
   reporter: 'list',
   use: {
     baseURL,
