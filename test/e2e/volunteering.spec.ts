@@ -164,9 +164,11 @@ test.describe('Volunteering in the Giving menu', () => {
     await page.keyboard.press('Enter');
     await expect(giving).toHaveAttribute('aria-expanded', 'true');
     const links = page.locator('#menu-group-giving').getByRole('link');
-    await expect(links).toHaveText(['Offering', 'Volunteering']);
+    await expect(links).toHaveText(['Offering', 'Planned Giving', 'Volunteering']);
     await page.keyboard.press('Tab');
     await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(links.nth(1)).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(links.last()).toBeFocused();
     await expect(links.last()).toHaveAttribute('href', '/volunteering');
