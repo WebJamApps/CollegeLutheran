@@ -79,14 +79,13 @@ test.describe('Offering page accessibility', () => {
       await expect(page.getByRole('heading', { name: 'Offering' })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('data-theme-mode', mode);
       await page.addScriptTag({ content: axe.source });
-      // The Breeze form is a cross-origin frame we do not control. The
-      // page-level `region` rule is off: no page on the site has landmark
-      // elements yet, and the jsdom suite (test/App/a11y.spec.tsx) checks a
-      // container, so it never runs that rule either. Contrast runs here.
+      // The Breeze form is a cross-origin frame we do not control. The whole
+      // page is checked here, so the page-level rules the jsdom suite
+      // (test/App/a11y.spec.tsx) cannot run, such as `region` (landmarks) and
+      // contrast, run here.
       const violations = await page.evaluate(async () => {
         const results = await (window as unknown as { axe: typeof axe }).axe.run(document, {
           iframes: false,
-          rules: { region: { enabled: false } },
         });
         return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
       });
